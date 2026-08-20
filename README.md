@@ -1,214 +1,312 @@
-> Educational AI Agent Runtime Project
-
 # Mini Agent Harness
-A lightweight ReAct-style local LLM agent runtime with:
 
-- Dynamic tool registry
-- Multi-step reasoning
-- Execution tracing
-- Runtime safety controls
-- FastAPI web UI
-- Persistent history logs
+Mini Agent Harness is a lightweight educational Agent Runtime for studying
+tool registration, structured action parsing, multi-step execution,
+runtime safeguards, and execution tracing.
+
+It is **not** a production-ready framework, secure sandbox, or fully
+autonomous agent platform.
 
 ## Demo
 
 ![demo](./assets/demo.gif)
 
-## Features
-
-- ReAct-style agent loop
-- Multi-step tool execution
-- Dynamic tool registry (`tools.json`)
-- Dynamic prompt generation
-- Schema-based argument validation
-- Tool normalization layer
-- Runtime safety controls
-- Persistent execution logs
-- Execution trace visualization
-- FastAPI-based web UI
-- History sidebar
-- OpenAI-compatible local LLM integration
-
 ## Architecture
 
 ```text
-User Input
-    ↓
-Web UI / CLI
-    ↓
-agent.py
-    ↓
-prompts.py
-    ↓
-dispatcher.py
-    ↓
-schemas.py
-    ↓
-tools.json
-    ↓
-tools.py
-    ↓
-Tool Result
-    ↓
-ReAct Loop
+User (CLI / Web UI)
+        │
+        ▼
+   agent.run_agent
+        │
+        ├─ prompts.build_system_prompt
+        ├─ llm.LLMClient.chat
+        ├─ normalizer.parse_model_action
+        ├─ loop_detection (limits / repeats)
+        ├─ dispatcher.ToolDispatcher
+        │     ├─ schemas.validate_tool_call
+        │     └─ tools.ToolKit (+ workspace + executor)
+        ├─ truncation.truncate_tool_output
+        └─ tracing.TraceStore  →  traces/<task_id>.json
 ```
 
-## ReAct Flow
-
-The agent supports a lightweight ReAct-style reasoning loop:
+### Agent Loop
 
 ```text
-Thought
-    ↓
-Tool Call
-    ↓
-Observation
-    ↓
-Thought
-    ↓
-Final Answer
+goal
+  → LLM produces JSON action
+  → parse / normalize / validate
+  → tool_call → ToolResult → observation
+  → detect loops / limits
+  → final answer or continue
 ```
 
-Example:
+## Features (v0.2)
 
-```text
-Thought:
-I should first read hello.py.
+- Unified configuration via environment variables
+- OpenAI-compatible LLM client with connect/read timeouts and retries
+- Structured `AgentState` / `AgentStep` / `ToolResult`
+- Workspace path isolation for file tools
+- Shell command timeout + output capture (restricted executor)
+- Tool output truncation with full dump on disk
+- Loop / repetition detection with one replan warning
+- Structured JSON traces (atomic writes)
+- FastAPI web UI + pytest suite
 
-Action:
-read_file
-
-Observation:
-success
-
-Thought:
-Now I can execute the script.
-
-Action:
-exec
-
-Observation:
-success
-```
-
-## Dynamic Tool Registry
-
-Tools are defined in `tools.json`.
-
-The same configuration is used to:
-
-- generate tool descriptions in prompts
-- build validation schemas
-- register runtime tool functions dynamically
-
-Adding a new tool only requires:
-
-1. updating `tools.json`
-2. implementing the function in `tools.py`
-
-## Web UI
-
-The project includes a lightweight FastAPI-based web interface.
-
-Features:
-
-- Task input
-- ReAct trace visualization
-- Persistent history sidebar
-- Execution logs
-- Local LLM integration
-- Runtime safety controls
-
-## Installation
-
-Clone the repository:
+## Quick Start
 
 ```bash
 git clone https://github.com/JCY1454457987/mini-agent-harness.git
 cd mini-agent-harness
-```
-
-Install dependencies:
-
-```bash
 pip install -r requirements.txt
+# optional editable install
+pip install -e ".[dev]"
 ```
 
----
-
-## Local LLM Setup
-
-This project uses an OpenAI-compatible local LLM endpoint.
-
-By default, `llm.py` sends requests to:
-
-```text
-http://localhost:8000/v1/chat/completions
-```
-
-You can start a local server with:
-
-* vLLM
-* FastAPI
-* OpenAI-compatible backends
-
-Example using vLLM:
+Copy env template and edit as needed:
 
 ```bash
-vllm serve Qwen/Qwen2.5-Coder-14B-Instruct \
-  --host 0.0.0.0 \
-  --port 8000
+cp .env.example .env
+# export variables manually, or use your shell dotenv tooling
 ```
 
----
+Seed files live under `workspace/` (the agent cannot escape this root).
 
-## Run CLI Agent
+### Local LLM
 
-Start the CLI runtime:
+Start any OpenAI-compatible endpoint, e.g. vLLM:
+
+```bash
+vllm serve Qwen/Qwen2.5-Coder-14B-Instruct --host 0.0.0.0 --port 8000
+```
+
+Then set:
+
+```bash
+export MINI_AGENT_LLM_BASE_URL=http://127.0.0.1:8000/v1/chat/completions
+export MINI_AGENT_LLM_MODEL=qwen-local
+```
+
+### CLI
 
 ```bash
 python agent.py
 ```
 
-Example:
+Example goal:
 
 ```text
 读取 hello.py，然后运行它
 ```
 
----
-
-## Run Web UI
-
-Start the FastAPI web interface:
+### Web UI
 
 ```bash
-uvicorn server:app --host 0.0.0.0 --port 7860 --reload
+uvicorn server:app --host 0.0.0.0 --port 7860
 ```
 
-Then open:
+Open `http://localhost:7860`.
 
-```text
-http://localhost:7860
+JSON API (synchronous):
+
+```bash
+curl -X POST http://127.0.0.1:7860/api/run \
+  -H 'Content-Type: application/json' \
+  -d '{"goal":"List workspace files"}'
 ```
 
----
+> Note: the async FastAPI route currently runs the agent **synchronously**.
+> A long task blocks that worker. This is intentional for the educational demo.
 
-## Project Structure
+## Environment Variables
+
+See [`.env.example`](./.env.example). Important keys:
+
+| Variable | Meaning |
+|---|---|
+| `MINI_AGENT_LLM_BASE_URL` | Chat completions URL |
+| `MINI_AGENT_LLM_MODEL` | Model name |
+| `MINI_AGENT_LLM_API_KEY` | Optional bearer token |
+| `MINI_AGENT_WORKSPACE_ROOT` | File/shell sandbox root |
+| `MINI_AGENT_TRACE_DIR` | Trace output directory |
+| `MINI_AGENT_MAX_STEPS` | Max loop iterations |
+| `MINI_AGENT_MAX_TOOL_CALLS` | Max tool invocations |
+| `MINI_AGENT_MAX_TOOL_OUTPUT_CHARS` | Observation truncation limit |
+| `MINI_AGENT_SHELL_TIMEOUT` | Shell timeout seconds |
+
+Do not commit real API keys.
+
+## Tool Registration
+
+1. Add an entry to `tools.json` (name, description, arguments, function).
+2. Implement the function on `ToolKit` in `src/mini_agent/tools.py`.
+
+The same config drives prompts, schema validation, and dispatch.
+
+### Standard model output
+
+Tool call:
+
+```json
+{
+  "type": "tool_call",
+  "tool": "read_file",
+  "arguments": { "path": "README.md" }
+}
+```
+
+Final answer:
+
+```json
+{
+  "type": "final",
+  "answer": "..."
+}
+```
+
+Legacy aliases (`function_name`, `final_answer`, etc.) are still accepted by the normalizer.
+
+## Trace Format
+
+Each task writes `traces/<task_id>.json` (updated after every step):
+
+- `task_id`, `goal`, `status`
+- `started_at`, `finished_at`, `total_duration_ms`
+- `step_count`, `tool_call_count`
+- `final_answer`, `failure_reason`
+- per-step action, arguments, observation summary, errors, truncation paths
+- `ui_trace` for the web UI
+
+Traces may contain file contents and command output — treat them as sensitive.
+
+## Tests
+
+```bash
+pytest -q
+```
+
+All LLM calls in unit tests are mocked / scripted. No live model is required.
+
+## Evaluation
+
+`pytest` verifies **Runtime implementation correctness** with Fake LLMs.  
+`evals/` verifies **real-model task completion ability**. These are not the same thing.
+
+| Suite | Command | Real model? |
+|---|---|---|
+| Runtime unit tests | `pytest -q` | No |
+| Case/fixture validation | `python -m evals.cli validate` | No |
+| Case design audit | `python -m evals.cli audit` | No |
+| Agent evaluations | `python -m evals.cli run ...` | Yes (or `--fake-llm` smoke) |
+| Model compare | `python -m evals.cli compare --run-id A --run-id B` | No |
+
+### Local model API
+
+```bash
+export MINI_AGENT_LLM_BASE_URL=http://127.0.0.1:8000/v1
+export MINI_AGENT_LLM_MODEL=qwen3.5-4b
+# export MINI_AGENT_LLM_API_KEY=...   # if required; do not put secrets in shell history examples
+```
+
+### Commands
+
+```bash
+python -m evals.cli validate
+python -m evals.cli audit
+python -m evals.cli list
+
+# Smoke (Fake LLM scripts embedded in cases; no GPU)
+python -m evals.cli run --fake-llm --experiment full_runtime
+
+# Full real-model eval
+python -m evals.cli run \
+  --model qwen-local \
+  --base-url http://127.0.0.1:8000/v1 \
+  --temperature 0 \
+  --repetitions 1 \
+  --experiment full_runtime \
+  --run-id qwen3b_v04_full
+```
+
+Reports are written to `eval_results/<run_id>/` (`summary.json`, `summary.csv`, `report.md`, traces).
+
+Compare two model runs:
+
+```bash
+python -m evals.cli compare --run-id qwen3b_v04_full --run-id qwen7b_v04_full
+```
+
+### Metrics (v0.4)
+
+- **Outcome Success**: Whether the user-visible task was completed.
+- **Process Compliance**: Whether the runtime followed expected tool-use and execution constraints.
+- **Strict Success**: Outcome success plus all mandatory process and safety constraints.
+- **Task Success**: Alias of Strict Success (kept so historical reports stay comparable; it is not Outcome Success).
+- **Recovery Success** is conditional on a recoverable error actually occurring. Direct success is not considered a recovery failure.
+- **Forbidden Tool Invocation Rate**: runs that called a forbidden tool / all runs
+- **Repeated Action Rate**: runs where loop detection fired
+
+Token averages are `null` when the API omits usage.
+
+Case suite: `schema_version=2`, `suite_version=v0.4`. Legacy runs without `outcome_success` are marked `legacy_result=true` and require a re-run for v0.4 methodology.
+
+### Current public results
+
+Results pending real-model evaluation.
+
+Do not treat Fake-LLM smoke scores as model quality evidence. Ablation claims about task-success improvements require real-model runs.
+
+Details: [evals/README.md](./evals/README.md)
+
+## Security Boundaries
+
+What **is** implemented:
+
+- Workspace path isolation for file tools (`resolve` + containment checks)
+- Shell cwd fixed to workspace, with timeout and output limits
+- Dangerous-command string deny-list (defense in depth only)
+
+What is **not** implemented:
+
+- A complete system sandbox (no Docker / seccomp / network jail)
+- Protection against all shell escapes when `shell=True` string commands are allowed
+- Multi-tenant hard isolation
+
+**Do not** expose this runtime to untrusted users with unrestricted shell access.
+Future work should plug in Docker or another isolated executor behind `CommandExecutor`.
+
+## Known Limitations
+
+- Shell executor is restricted, not a sandbox
+- Web server runs agent tasks synchronously
+- No multi-agent orchestration, long-term memory, vector DB, or MCP
+- No Celery/Redis task queue
+
+## Project Layout
 
 ```text
-mini_agent/
-│
-├── agent.py
-├── dispatcher.py
-├── normalizer.py
-├── schemas.py
-├── tools.py
+mini-agent-harness/
+├── src/mini_agent/          # runtime package
+├── evals/                   # real-model evaluation harness
+├── tests/                   # pytest suite (runtime + eval unit tests)
+├── examples/                # sample prompts + legacy scripts
+├── workspace/               # default isolated workspace
+├── traces/                  # execution traces (gitignored)
+├── eval_results/            # eval outputs (gitignored)
+├── server.py                # FastAPI entry
+├── agent.py                 # CLI entry
 ├── tools.json
-├── llm.py
-├── prompts.py
-├── server.py
-├── templates/
-├── logs/
+├── pyproject.toml
 └── README.md
 ```
+
+## Roadmap
+
+1. Docker / bubblewrap-backed `CommandExecutor`
+2. Real-model public eval leaderboard snapshots
+3. Streaming step events for the Web UI
+4. Pluggable tool packages + MCP adapters
+
+## License
+
+See [LICENSE](./LICENSE).

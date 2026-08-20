@@ -219,3 +219,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+traces/
+workspace/*
+!workspace/.gitkeep
+!workspace/hello.py
+.env
+
+eval_results/
+
+# Eval artifacts
+eval_results/

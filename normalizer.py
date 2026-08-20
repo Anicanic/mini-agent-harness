@@ -1,52 +1,29 @@
-TOOL_NAME_MAP = {
-    "create_file": "write_file",
-    "list_directory_contents": "list_dir",
-    "run_python_script": "exec",
-    "find_files": "glob",
-}
+"""Compatibility shim."""
 
-ARGUMENT_NAME_MAP = {
-    "file_path": "path",
-    "filename": "path",
-    "dir_path": "path",
-    "directory": "path",
-    "script_path": "command",
-    "cmd": "command",
-}
+from __future__ import annotations
 
+import sys
+from pathlib import Path
 
-def normalize_tool_call(tool_call: dict) -> dict:
-    # 兼容不同模型输出格式
-    name = (
-        tool_call.get("name")
-        or tool_call.get("function_name")
-        or tool_call.get("tool_name")
-    )
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / "src"
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
 
-    arguments = (
-        tool_call.get("arguments")
-        or tool_call.get("function_arg")
-        or tool_call.get("function_args")
-        or tool_call.get("args")
-        or {}
-    )
+from mini_agent.normalizer import (  # noqa: E402
+    ParseError,
+    ParsedAction,
+    extract_json_object,
+    normalize_action,
+    normalize_tool_call,
+    parse_model_action,
+)
 
-    name = TOOL_NAME_MAP.get(name, name)
-
-    if not isinstance(arguments, dict):
-        arguments = {}
-
-    new_args = {}
-    for k, v in arguments.items():
-        new_key = ARGUMENT_NAME_MAP.get(k, k)
-        new_args[new_key] = v
-
-    if name == "exec":
-        cmd = new_args.get("command", "")
-        if cmd.endswith(".py") and not cmd.startswith("python"):
-            new_args["command"] = f"python {cmd}"
-
-    return {
-        "name": name,
-        "arguments": new_args,
-    }
+__all__ = [
+    "ParseError",
+    "ParsedAction",
+    "extract_json_object",
+    "normalize_action",
+    "normalize_tool_call",
+    "parse_model_action",
+]

@@ -1,0 +1,5 @@
+{
+  "project": "Mini Agent Harness",
+  "greeting_command": "python scripts/greet.py",
+  "answer_key": "ALPHA-42"
+}

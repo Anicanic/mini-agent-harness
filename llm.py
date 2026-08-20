@@ -1,19 +1,15 @@
-import requests
+"""Compatibility shim for ``from llm import chat``."""
 
+from __future__ import annotations
 
-BASE_URL = "http://127.0.0.1:8000/v1/chat/completions"
+import sys
+from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / "src"
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
 
-def chat(messages):
+from mini_agent.llm import LLMClient, LLMError, LLMResponseError, LLMTimeoutError, chat
 
-    payload = {
-        "model": "qwen-local",
-        "messages": messages,
-        "temperature": 0,
-    }
-
-    r = requests.post(BASE_URL, json=payload)
-
-    result = r.json()
-
-    return result["choices"][0]["message"]["content"]
+__all__ = ["LLMClient", "LLMError", "LLMResponseError", "LLMTimeoutError", "chat"]

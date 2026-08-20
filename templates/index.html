@@ -242,8 +242,12 @@
             <div class="error-box">{{ result.error }}</div>
         {% endif %}
 
+        {% if result.status %}
+            <div class="log-file">Status: {{ result.status }}{% if result.task_id %} · task_id={{ result.task_id }}{% endif %}</div>
+        {% endif %}
+
         {% if result.log_file %}
-            <div class="log-file">Log saved to: {{ result.log_file }}</div>
+            <div class="log-file">Trace saved to: {{ result.log_file }}</div>
         {% endif %}
     </div>
 

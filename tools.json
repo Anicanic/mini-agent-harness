@@ -62,7 +62,7 @@
       },
       {
         "name": "exec",
-        "description": "Execute a shell command with runtime safety checks.",
+        "description": "Execute a shell command inside the workspace with timeout (restricted executor, not a full sandbox).",
         "function": "exec_command",
         "arguments": {
           "command": {
