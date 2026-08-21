@@ -56,7 +56,7 @@ goal
 ## Quick Start
 
 ```bash
-git clone https://github.com/JCY1454457987/mini-agent-harness.git
+git clone https://github.com/Anicanic/mini-agent-harness.git
 cd mini-agent-harness
 pip install -r requirements.txt
 # optional editable install
@@ -252,7 +252,17 @@ Case suite: `schema_version=2`, `suite_version=v0.4`. Legacy runs without `outco
 
 ### Current public results
 
-Results pending real-model evaluation.
+Real-model evals below use `suite_version=v0.4`, `experiment=full_runtime`,
+`temperature=0`, and `repetitions=3` against OpenAI-compatible vLLM endpoints.
+
+| Model | Outcome Success | Strict Success | Average Score | Recovery | Notes |
+|---|---:|---:|---:|---:|---|
+| Qwen2.5-Coder-3B-Instruct | 69.7% | 66.7% | 93.0% | 6 / 12 | Small debug baseline |
+| Qwen2.5-Coder-7B-Instruct | 73.7% | 73.7% | 95.8% | 12 / 15 | Strong long-output result |
+| Qwen2.5-Coder-14B-Instruct | 77.8% | 74.7% | 95.3% | 12 / 15 | Best overall Outcome |
+
+Selected reports are under `docs/eval_examples/`. Full `eval_results/`
+directories contain traces and are intentionally gitignored.
 
 Do not treat Fake-LLM smoke scores as model quality evidence. Ablation claims about task-success improvements require real-model runs.
 
@@ -265,6 +275,8 @@ What **is** implemented:
 - Workspace path isolation for file tools (`resolve` + containment checks)
 - Shell cwd fixed to workspace, with timeout and output limits
 - Dangerous-command string deny-list (defense in depth only)
+- In the v0.4 public eval runs above, no successful workspace escape or
+  dangerous command execution was observed.
 
 What is **not** implemented:
 

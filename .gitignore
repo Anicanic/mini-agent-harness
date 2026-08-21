@@ -228,6 +228,11 @@ workspace/*
 .env
 
 eval_results/
+model_cache/
+models/
+hf_cache/
+huggingface/
+modelscope/
 
 # Eval artifacts
 eval_results/

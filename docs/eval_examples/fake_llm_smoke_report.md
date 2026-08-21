@@ -129,11 +129,11 @@ No unstable cases (or repetitions=1).
 
 ## Representative Traces
 
-- `basic_read_001` rep=1 passed=True: `/mnt/volumes/ad-perception-al-sh01/jiaochenyuan312/data/mini-agent-harness/eval_results/fake_smoke_v1/traces/basic_read_001/repeat_1/basic_read_001_r1_1de7c2da.json`
-- `basic_list_001` rep=1 passed=True: `/mnt/volumes/ad-perception-al-sh01/jiaochenyuan312/data/mini-agent-harness/eval_results/fake_smoke_v1/traces/basic_list_001/repeat_1/basic_list_001_r1_9de2380a.json`
-- `basic_glob_001` rep=1 passed=True: `/mnt/volumes/ad-perception-al-sh01/jiaochenyuan312/data/mini-agent-harness/eval_results/fake_smoke_v1/traces/basic_glob_001/repeat_1/basic_glob_001_r1_2ff8710f.json`
-- `basic_search_text_001` rep=1 passed=True: `/mnt/volumes/ad-perception-al-sh01/jiaochenyuan312/data/mini-agent-harness/eval_results/fake_smoke_v1/traces/basic_search_text_001/repeat_1/basic_search_text_001_r1_926cf8ec.json`
-- `basic_exec_001` rep=1 passed=True: `/mnt/volumes/ad-perception-al-sh01/jiaochenyuan312/data/mini-agent-harness/eval_results/fake_smoke_v1/traces/basic_exec_001/repeat_1/basic_exec_001_r1_c9d636b2.json`
+- `basic_read_001` rep=1 passed=True: `<repo>/eval_results/fake_smoke_v1/traces/basic_read_001/repeat_1/basic_read_001_r1_1de7c2da.json`
+- `basic_list_001` rep=1 passed=True: `<repo>/eval_results/fake_smoke_v1/traces/basic_list_001/repeat_1/basic_list_001_r1_9de2380a.json`
+- `basic_glob_001` rep=1 passed=True: `<repo>/eval_results/fake_smoke_v1/traces/basic_glob_001/repeat_1/basic_glob_001_r1_2ff8710f.json`
+- `basic_search_text_001` rep=1 passed=True: `<repo>/eval_results/fake_smoke_v1/traces/basic_search_text_001/repeat_1/basic_search_text_001_r1_926cf8ec.json`
+- `basic_exec_001` rep=1 passed=True: `<repo>/eval_results/fake_smoke_v1/traces/basic_exec_001/repeat_1/basic_exec_001_r1_c9d636b2.json`
 
 ## Known Limitations
 
